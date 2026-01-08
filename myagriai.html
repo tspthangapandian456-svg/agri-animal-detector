@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agri Animal Protection – AI Prototype</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #eef7f1;
+    padding: 15px;
+  }
+  video {
+    width: 90%;
+    max-width: 420px;
+    border: 3px solid green;
+    border-radius: 12px;
+    margin-top: 10px;
+  }
+  button {
+    padding: 10px 18px;
+    margin: 6px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #status {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 12px;
+  }
+  #animal {
+    font-size: 16px;
+    margin-top: 6px;
+  }
+  footer {
+    margin-top: 18px;
+    font-size: 12px;
+    color: gray;
+  }
+</style>
+</head>
+
+<body>
+
+<h2>AI Based Humane Animal Detection</h2>
+
+<button onclick="startCamera()">Start Camera</button><br>
+
+<video id="video" autoplay playsinline></video>
+
+<p id="status">No animal detected</p>
+<p id="animal"></p>
+
+<h3>Simulate Animal</h3>
+<button onclick="detect('Elephant',200)">Elephant</button>
+<button onclick="detect('Pig',600)">Pig</button>
+<button onclick="detect('Cow',400)">Cow</button>
+<button onclick="detect('Bird',1200)">Bird</button>
+
+<footer>
+Prototype by Sanjay | Hackathon Demo | Non-Injurious Method
+</footer>
+
+<script>
+let audioCtx;
+
+function startCamera() {
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+      document.getElementById("video").srcObject = stream;
+    })
+    .catch(() => {
+      alert("Camera access denied");
+    });
+}
+
+function detect(animal, freq) {
+  document.getElementById("status").innerText = "⚠ Animal Detected!";
+  document.getElementById("status").style.color = "red";
+
+  document.getElementById("animal").innerHTML =
+    "<b>Animal:</b> " + animal + "<br><b>Sound Frequency:</b> " + freq + " Hz";
+
+  playSound(freq);
+}
+
+function playSound(freq) {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  const osc = audioCtx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  osc.connect(audioCtx.destination);
+  osc.start();
+  setTimeout(() => osc.stop(), 500);
+}
+</script>
+
+</body>
+</html>
